@@ -28,6 +28,7 @@ h1{font-family:Display,Impact,'Arial Narrow',sans-serif;font-weight:700;font-siz
 .counts{display:flex;gap:clamp(17px,2.3vw,38px);align-items:center;margin:21px 0 0}.counts div{display:flex;flex-direction:column;gap:4px}.counts b{font-size:clamp(23px,2.45vw,38px);letter-spacing:-.055em;line-height:1.1}.counts span{font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#ffffffe0}.counts div:first-child b{color:var(--accent)}.hero h1{margin-bottom:11px}.eyebrowTxt{font:700 11px/1.35 'Courier New',monospace;color:#ffffffc9;letter-spacing:.55px;margin-top:13px}.hero .actions{margin-top:21px}.hero .words{padding-block:clamp(25px,2.5vw,38px)}.v5 .words{min-width:0}.v2 .words{background:linear-gradient(90deg,#11102020,#11102000)}.categories{padding-top:32px}
 @media(max-width:960px){.counts{gap:18px}.counts span{font-size:11px;letter-spacing:.4px}.counts b{font-size:21px}.actions{gap:7px}.actions .pill{font-size:13px;padding:10px 14px;min-height:40px}}
 @media(max-width:680px){.hero .words{padding-block:19px}.counts{gap:8px;justify-content:space-between;margin:16px 0 0;max-width:350px}.counts b{font-size:clamp(19px,6vw,28px)}.counts span{font-size:10px}.eyebrowTxt{font-size:10px;margin-top:9px}.hero .actions{margin-top:15px}.actions .pill{font-size:12px;padding:10px 11px}.actions .pill .s{width:14px}.categories{padding-top:23px}}
+@media(max-width:360px){.hero .words{padding-inline:15px}.hero h1{font-size:calc(var(--mobile) * .94)}.hero .actions .pill{font-size:11px;padding:9px 10px}}
 </style></head>
 <body class="v4" id="top" style="--accent:#9df4ff;--paper:#f1f6fd;--deep:#183159;--fs:7.744vw;--mx:110.0px;--mobile:15.201vw;--track:-0.016em;--lh:0.94"><a class="skip" href="#main">Skip to content</a>
 <header class="siteNav"><div class="wrap bar"><a href="#top" class="brand"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M17 7l-3 7-7 3 3-7zM12 12h.1"/></svg>Superbuy</a>
@@ -245,6 +246,7 @@ const calc=([label,...values])=>{
  const [a,b,c]=values.map(Number);
  if(cfg.op==='unit'&&(!c||!Number.isInteger(c)))return null;
  if(cfg.op==='volume'&&!(a&&b&&c))return null;
+ if((cfg.op==='order'&&!Number.isInteger(a))||(cfg.op==='delta'&&!Number.isInteger(c)))return null;
  if(cfg.key==='loongbuy'&&c>a)return null;
  const x=({sum:()=>a+b+c,order:()=>a*b+c,delta:()=>(a-b)*c,volume:()=>a*b*c/1000,left:()=>a-b-c,gap:()=>a+b-c,percent:()=>(a+b)*(1+c/100),unit:()=>(a+b)/c})[cfg.op]();
  return Number.isFinite(x)?x.toFixed(2):null;
@@ -253,7 +255,7 @@ const list=$('#lines');
 function paint(){list.replaceChildren();state.rows.forEach((r,i)=>{
  const line=document.createElement('div');line.className='row';
  const result=document.createElement('output');result.setAttribute('aria-label',cfg.result+' '+(i+1));
- const compute=()=>{const x=calc(r);result.textContent=x??'Check inputs';result.classList.toggle('warn',x===null||Number(x)<0)};
+ const compute=()=>{const x=calc(r);result.textContent=x??'Check inputs';result.classList.toggle('warn',x===null||(['usfans','hoobuy'].includes(cfg.key)?Number(x)>0:cfg.key!=='bbdbuy'&&Number(x)<0))};
  r.forEach((v,j)=>{let label=document.createElement('label'),l=document.createElement('span'),f=document.createElement('input');
  l.textContent=cfg.fields[j];f.setAttribute('aria-label',cfg.fields[j]+' '+(i+1));
  if(j){f.type='number';f.step='any';f.min='0';f.inputMode='decimal'}else{f.type='text';f.maxLength=70;f.placeholder='Scenario '+(i+1)}
